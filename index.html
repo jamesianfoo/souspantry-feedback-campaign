@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick feedback — Sous Pantry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --obsidian:   #0F1410;
+      --forest:     #2D4A38;
+      --herb:       #4A7C5F;
+      --herb-light: #E3EDE6;
+      --saffron:    #E8A838;
+      --saffron-bg: #FDF6E8;
+      --parchment:  #F0EAD8;
+      --paper:      #F8F4EC;
+      --cream-mid:  #E8DFC8;
+      --warm-grey:  #8A8070;
+      --border:     #DDD8CC;
+      --white:      #FFFFFF;
+      --radius:     12px;
+      --radius-sm:  8px;
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      background: var(--paper);
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--obsidian);
+      min-height: 100vh;
+      padding: 0 0 60px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: var(--obsidian);
+      padding: 28px 24px 24px;
+      text-align: center;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .brand-sous {
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: var(--herb);
+      text-transform: uppercase;
+    }
+
+    .brand-pantry {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-style: italic;
+      color: var(--parchment);
+    }
+
+    .header-rule {
+      width: 36px;
+      height: 2px;
+      background: var(--saffron);
+      margin: 0 auto 16px;
+      border-radius: 2px;
+    }
+
+    .header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--parchment);
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .header h1 em { color: var(--saffron); font-style: italic; }
+
+    .header p {
+      font-size: 14px;
+      color: var(--cream-mid);
+      line-height: 1.6;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    /* ── Reward banner ── */
+    .reward-banner {
+      background: var(--saffron-bg);
+      border-left: 3px solid var(--saffron);
+      margin: 20px 16px 0;
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .reward-icon { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+
+    .reward-text { font-size: 13px; color: var(--obsidian); line-height: 1.55; }
+    .reward-text strong { font-weight: 600; color: var(--forest); }
+
+    /* ── Form wrapper ── */
+    .form-wrapper {
+      padding: 24px 16px 0;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* ── Progress ── */
+    .progress-bar {
+      background: var(--border);
+      border-radius: 99px;
+      height: 4px;
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--herb);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    /* ── Question cards ── */
+    .question {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      display: none;
+      animation: slideIn 0.3s ease;
+    }
+
+    .question.active { display: block; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .q-eyebrow {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--saffron);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .q-label {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--obsidian);
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+
+    .q-hint {
+      font-size: 12px;
+      color: var(--warm-grey);
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    /* ── Radio / checkbox options ── */
+    .options { display: flex; flex-direction: column; gap: 10px; }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--paper);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .option input[type="radio"],
+    .option input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border);
+      border-radius: 50%;
+      flex-shrink: 0;
+      transition: border-color 0.15s, background 0.15s;
+      position: relative;
+    }
+
+    .option input[type="checkbox"] { border-radius: 6px; }
+
+    .option input[type="radio"]:checked,
+    .option input[type="checkbox"]:checked {
+      background: var(--herb);
+      border-color: var(--herb);
+    }
+
+    .option input[type="radio"]:checked::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: white;
+    }
+
+    .option input[type="checkbox"]:checked::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) rotate(45deg);
+      width: 5px; height: 9px;
+      border-right: 2px solid white;
+      border-bottom: 2px solid white;
+      margin-top: -1px;
+    }
+
+    .option.selected {
+      border-color: var(--herb);
+      background: var(--herb-light);
+    }
+
+    .option-label {
+      font-size: 14px;
+      color: var(--obsidian);
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    /* ── Inline other text input ── */
+    .other-input {
+      display: none;
+      margin-top: 8px;
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: var(--obsidian);
+      background: var(--paper);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .other-input:focus { border-color: var(--herb); }
+    .other-input.visible { display: block; }
+
+    /* ── Textarea ── */
+    textarea, .text-input {
+      width: 100%;
+      padding: 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: var(--obsidian);
+      background: var(--paper);
+      outline: none;
+      line-height: 1.6;
+      transition: border-color 0.15s;
+    }
+    textarea { resize: none; min-height: 110px; }
+    textarea:focus, .text-input:focus { border-color: var(--herb); }
+    textarea::placeholder, .text-input::placeholder { color: var(--warm-grey); }
+
+    /* ── Input label ── */
+    .input-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--obsidian);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .input-optional {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--warm-grey);
+      margin-left: 6px;
+    }
+
+    .input-group { margin-bottom: 16px; }
+    .input-group:last-child { margin-bottom: 0; }
+
+    /* ── Help text under input ── */
+    .input-help {
+      font-size: 11px;
+      color: var(--warm-grey);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    /* ── RevenueCat ID helper ── */
+    .rc-helper {
+      background: var(--obsidian);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
+
+    .rc-helper p {
+      font-size: 12px;
+      color: var(--cream-mid);
+      line-height: 1.55;
+    }
+
+    .rc-helper strong { color: var(--saffron); font-weight: 600; }
+
+    /* ── Nav buttons ── */
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .btn-back {
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 20px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--warm-grey);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+      flex-shrink: 0;
+    }
+    .btn-back:hover { border-color: var(--warm-grey); color: var(--obsidian); }
+
+    .btn-next {
+      flex: 1;
+      background: var(--obsidian);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 14px 24px;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--parchment);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-next:active { transform: scale(0.98); }
+    .btn-next:disabled { background: var(--border); color: var(--warm-grey); cursor: not-allowed; transform: none; }
+    .btn-next.submit-btn { background: var(--herb); }
+    .btn-next.submit-btn:hover { background: var(--forest); }
+
+    /* ── Error ── */
+    .error-msg {
+      display: none;
+      font-size: 12px;
+      color: #C0392B;
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: #FDF0EE;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid #C0392B;
+    }
+    .error-msg.visible { display: block; }
+
+    /* ── Success screen ── */
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 40px 24px;
+      max-width: 420px;
+      margin: 0 auto;
+      animation: slideIn 0.4s ease;
+    }
+    .success-screen.visible { display: block; }
+
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      background: var(--herb);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 32px;
+    }
+
+    .success-screen h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--obsidian);
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+    .success-screen h2 em { color: var(--herb); font-style: italic; }
+
+    .success-screen > p {
+      font-size: 15px;
+      color: var(--warm-grey);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    /* ── Prize card ── */
+    .prize-card {
+      background: var(--obsidian);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .prize-eyebrow {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--saffron);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .prize-headline {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-style: italic;
+      color: var(--parchment);
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    .prize-body {
+      font-size: 13px;
+      color: var(--cream-mid);
+      line-height: 1.6;
+    }
+
+    .prize-rule {
+      width: 100%;
+      height: 1px;
+      background: rgba(255,255,255,0.1);
+      margin: 16px 0;
+    }
+
+    .prize-note {
+      font-size: 12px;
+      color: var(--warm-grey);
+      line-height: 1.55;
+      font-style: italic;
+    }
+
+    .success-note {
+      font-size: 12px;
+      color: var(--warm-grey);
+      line-height: 1.6;
+    }
+
+    @media (min-width: 480px) {
+      .header { padding: 36px 32px 30px; }
+      .header h1 { font-size: 30px; }
+      .form-wrapper { padding: 28px 24px 0; }
+      .reward-banner { margin: 24px 24px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="brand">
+      <span class="brand-sous">SOUS</span>
+      <span class="brand-pantry">Pantry</span>
+    </div>
+    <div class="header-rule"></div>
+    <h1>Two minutes.<br><em>Shape what's next.</em></h1>
+    <p>5 quick questions from James, the person who built this app. Your answers go straight to me.</p>
+  </div>
+
+  <!-- Reward banner -->
+  <div class="reward-banner">
+    <div class="reward-icon">🎁</div>
+    <div class="reward-text">
+      <strong>Win 6 months of Pro free.</strong> The first 10 people to complete this feedback get 6 months of Sous Pantry Pro on me. I'll reach out personally within 24 hours if you're one of them.
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div class="form-wrapper">
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <form id="feedbackForm" action="https://formspree.io/f/xqerkdpd" method="POST" novalidate>
+      <input type="hidden" name="_subject" value="Sous Pantry — User Feedback" />
+
+      <!-- Q1 — Usage frequency -->
+      <div class="question active" id="q1">
+        <div class="q-eyebrow">Question 1 of 5</div>
+        <div class="q-label">How often do you use Sous Pantry?</div>
+        <div class="q-hint">Be honest — there's no wrong answer here.</div>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="q1_usage" value="Daily" />
+            <span class="option-label">Daily</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q1_usage" value="A few times a week" />
+            <span class="option-label">A few times a week</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q1_usage" value="Once a week" />
+            <span class="option-label">Once a week</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q1_usage" value="Rarely since downloading" />
+            <span class="option-label">Rarely since downloading</span>
+          </label>
+        </div>
+        <div class="error-msg" id="q1-error">Please pick one to continue.</div>
+      </div>
+
+      <!-- Q2 — First action -->
+      <div class="question" id="q2">
+        <div class="q-eyebrow">Question 2 of 5</div>
+        <div class="q-label">What's the first thing you do when you open the app?</div>
+        <div class="q-hint">Just describe it naturally — "I go to recipes" or "I check my pantry" — whatever's true.</div>
+        <textarea name="q2_first_action" placeholder="Tell me what you actually do…" rows="4"></textarea>
+        <div class="error-msg" id="q2-error">Please add a few words to continue.</div>
+      </div>
+
+      <!-- Q3 — Friction -->
+      <div class="question" id="q3">
+        <div class="q-eyebrow">Question 3 of 5</div>
+        <div class="q-label">Is there anything in the app that confuses you or feels hard to use?</div>
+        <div class="q-hint">Pick everything that applies.</div>
+        <div class="options">
+          <label class="option">
+            <input type="checkbox" name="q3_friction" value="Adding ingredients" />
+            <span class="option-label">Yes — adding ingredients</span>
+          </label>
+          <label class="option">
+            <input type="checkbox" name="q3_friction" value="Generating recipes" />
+            <span class="option-label">Yes — generating recipes</span>
+          </label>
+          <label class="option">
+            <input type="checkbox" name="q3_friction" value="The meal planning" />
+            <span class="option-label">Yes — the meal planning</span>
+          </label>
+          <label class="option">
+            <input type="checkbox" name="q3_friction" value="Something else" id="frictionOtherCheck" />
+            <span class="option-label">Yes — something else</span>
+          </label>
+          <input type="text" class="other-input" id="frictionOtherInput" name="q3_friction_other" placeholder="What else is tricky?" />
+          <label class="option">
+            <input type="checkbox" name="q3_friction" value="No, it feels straightforward" id="frictionNoneCheck" />
+            <span class="option-label">No, it feels straightforward</span>
+          </label>
+        </div>
+        <div class="error-msg" id="q3-error">Please select at least one option.</div>
+      </div>
+
+      <!-- Q4 — Value -->
+      <div class="question" id="q4">
+        <div class="q-eyebrow">Question 4 of 5</div>
+        <div class="q-label">Has Sous Pantry helped you waste less food or cook more at home?</div>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="q4_value" value="Yes, definitely" />
+            <span class="option-label">Yes, definitely</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q4_value" value="A little bit" />
+            <span class="option-label">A little bit</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q4_value" value="Not yet" />
+            <span class="option-label">Not yet</span>
+          </label>
+          <label class="option">
+            <input type="radio" name="q4_value" value="Too early to say" />
+            <span class="option-label">Too early to say</span>
+          </label>
+        </div>
+        <div class="error-msg" id="q4-error">Please pick one to continue.</div>
+      </div>
+
+      <!-- Q5 — Gold question -->
+      <div class="question" id="q5">
+        <div class="q-eyebrow">Question 5 of 5</div>
+        <div class="q-label">What's the one thing that would make you use Sous Pantry every week?</div>
+        <div class="q-hint">This shapes what I build next. Be as specific as you want.</div>
+        <textarea name="q5_weekly_driver" placeholder="The one thing that would make me open this every week…" rows="5"></textarea>
+        <div class="error-msg" id="q5-error">Please add a few words — this one matters most.</div>
+      </div>
+
+      <!-- Q6 — Contact + RevenueCat ID -->
+      <div class="question" id="q6">
+        <div class="q-eyebrow">Almost done</div>
+        <div class="q-label">Last step — so I can reach you if you win.</div>
+        <div class="q-hint">To award the 6 months Pro, I need a way to contact you and find your account.</div>
+
+        <div class="input-group">
+          <label class="input-label" for="emailInput">
+            Email address
+            <span class="input-optional">optional</span>
+          </label>
+          <input
+            type="email"
+            id="emailInput"
+            name="contact_email"
+            class="text-input"
+            placeholder="your@email.com"
+          />
+          <div class="input-help">Used only to contact winners. Nothing else, ever.</div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="rcIdInput">
+            Your RevenueCat User ID
+            <span class="input-optional">optional but helps</span>
+          </label>
+          <input
+            type="text"
+            id="rcIdInput"
+            name="revenuecat_id"
+            class="text-input"
+            placeholder="e.g. $RCAnonymousID:abc123…"
+          />
+          <div class="rc-helper">
+            <p>
+              <strong>Where to find it:</strong> Open Sous Pantry → Settings → scroll to the bottom → copy the ID that starts with <strong>$RC</strong> or looks like a long string of letters and numbers.
+            </p>
+          </div>
+        </div>
+
+        <div class="error-msg" id="q6-error">Please add at least your email or RevenueCat ID so I can reach you if you win.</div>
+      </div>
+
+      <div class="nav" id="formNav">
+        <button type="button" class="btn-back" id="btnBack" style="display:none">← Back</button>
+        <button type="button" class="btn-next" id="btnNext">Next →</button>
+      </div>
+
+      <div class="error-msg" id="submit-error" style="margin-top:12px;">
+        Something went wrong. Please try again.
+      </div>
+
+    </form>
+
+    <!-- Success screen -->
+    <div class="success-screen" id="successScreen">
+      <div class="success-icon">🌿</div>
+      <h2>Thank you.<br><em>Genuinely.</em></h2>
+      <p>Your answers are going straight to me. I read every single one — this isn't going into a spreadsheet nobody looks at.</p>
+
+      <div class="prize-card">
+        <div class="prize-eyebrow">About the 6 months Pro</div>
+        <div class="prize-headline">The first 10 people to respond win. That's it.</div>
+        <div class="prize-body">If you're one of the first 10 to submit, I'll personally reach out within 24 hours to activate your free Pro subscription. No catch — just a thank you for being here early and taking the time.</div>
+        <div class="prize-rule"></div>
+        <div class="prize-note">If you didn't leave your email, make sure your RevenueCat ID was included so I can find your account. Check your inbox tomorrow.</div>
+      </div>
+
+      <p class="success-note">
+        Questions? Email me directly at hello@souspantry.com — I'm always reading.
+      </p>
+    </div>
+
+  </div>
+
+  <script>
+    const TOTAL = 6;
+    let current = 1;
+
+    const progressFill = document.getElementById('progressFill');
+    const btnNext      = document.getElementById('btnNext');
+    const btnBack      = document.getElementById('btnBack');
+    const formNav      = document.getElementById('formNav');
+    const form         = document.getElementById('feedbackForm');
+    const successScreen= document.getElementById('successScreen');
+
+    // ── Friction checkbox logic ──
+    const frictionOtherCheck = document.getElementById('frictionOtherCheck');
+    const frictionOtherInput = document.getElementById('frictionOtherInput');
+    const frictionNoneCheck  = document.getElementById('frictionNoneCheck');
+    const frictionCheckboxes = document.querySelectorAll('input[name="q3_friction"]');
+
+    frictionOtherCheck.addEventListener('change', () => {
+      frictionOtherInput.classList.toggle('visible', frictionOtherCheck.checked);
+      if (frictionOtherCheck.checked) { frictionNoneCheck.checked = false; styleOption(frictionNoneCheck); }
+      styleOption(frictionOtherCheck);
+    });
+
+    frictionNoneCheck.addEventListener('change', () => {
+      if (frictionNoneCheck.checked) {
+        frictionCheckboxes.forEach(cb => { if (cb !== frictionNoneCheck) { cb.checked = false; styleOption(cb); } });
+        frictionOtherInput.classList.remove('visible');
+      }
+      styleOption(frictionNoneCheck);
+    });
+
+    // ── Option styling ──
+    document.querySelectorAll('.option input').forEach(input => {
+      input.addEventListener('change', () => {
+        if (input.type === 'radio') {
+          document.querySelectorAll(`input[name="${input.name}"]`).forEach(r => styleOption(r));
+        } else {
+          styleOption(input);
+        }
+      });
+    });
+
+    function styleOption(input) {
+      const label = input.closest('.option');
+      if (label) label.classList.toggle('selected', input.checked);
+    }
+
+    // ── Progress ──
+    function setProgress(step) {
+      progressFill.style.width = ((step / TOTAL) * 100) + '%';
+    }
+
+    // ── Show question ──
+    function showQuestion(n) {
+      document.querySelectorAll('.question').forEach(q => q.classList.remove('active'));
+      document.getElementById('q' + n).classList.add('active');
+      btnBack.style.display = n > 1 ? 'block' : 'none';
+      btnNext.textContent = n === TOTAL ? 'Submit →' : 'Next →';
+      btnNext.className   = n === TOTAL ? 'btn-next submit-btn' : 'btn-next';
+      setProgress(n - 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ── Validation ──
+    function validate(n) {
+      const errEl = document.getElementById('q' + n + '-error');
+      if (errEl) errEl.classList.remove('visible');
+
+      if (n === 1) {
+        if (!document.querySelector('input[name="q1_usage"]:checked')) {
+          errEl.classList.add('visible'); return false;
+        }
+      }
+      if (n === 2) {
+        if (document.querySelector('textarea[name="q2_first_action"]').value.trim().length < 3) {
+          errEl.classList.add('visible'); return false;
+        }
+      }
+      if (n === 3) {
+        if (document.querySelectorAll('input[name="q3_friction"]:checked').length === 0) {
+          errEl.classList.add('visible'); return false;
+        }
+      }
+      if (n === 4) {
+        if (!document.querySelector('input[name="q4_value"]:checked')) {
+          errEl.classList.add('visible'); return false;
+        }
+      }
+      if (n === 5) {
+        if (document.querySelector('textarea[name="q5_weekly_driver"]').value.trim().length < 3) {
+          errEl.classList.add('visible'); return false;
+        }
+      }
+      if (n === 6) {
+        const email = document.getElementById('emailInput').value.trim();
+        const rcId  = document.getElementById('rcIdInput').value.trim();
+        if (!email && !rcId) {
+          errEl.classList.add('visible'); return false;
+        }
+      }
+      return true;
+    }
+
+    // ── Next / Submit ──
+    btnNext.addEventListener('click', async () => {
+      if (!validate(current)) return;
+
+      if (current < TOTAL) {
+        current++;
+        showQuestion(current);
+        return;
+      }
+
+      // Submit
+      btnNext.disabled = true;
+      btnNext.textContent = 'Sending…';
+      document.getElementById('submit-error').classList.remove('visible');
+
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' }
+        });
+
+        if (res.ok) {
+          form.style.display       = 'none';
+          formNav.style.display    = 'none';
+          document.querySelector('.progress-bar').style.display = 'none';
+          successScreen.classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          throw new Error('error');
+        }
+      } catch {
+        btnNext.disabled = false;
+        btnNext.textContent = 'Submit →';
+        document.getElementById('submit-error').classList.add('visible');
+      }
+    });
+
+    // ── Back ──
+    btnBack.addEventListener('click', () => {
+      if (current > 1) { current--; showQuestion(current); }
+    });
+
+    // ── Init ──
+    showQuestion(1);
+  </script>
+
+  <p style="text-align:center; padding:24px 16px; font-size:13px; color:var(--warm-grey);">
+    <a href="https://cylxerlabwnfooizmlyy.supabase.co/storage/v1/object/public/campaign/SousPantry-FeedbackCampaign-TandC.docx" target="_blank" rel="noopener" style="color:var(--warm-grey); text-decoration:underline;">Terms &amp; Conditions apply</a>
+  </p>
+</body>
+</html>
